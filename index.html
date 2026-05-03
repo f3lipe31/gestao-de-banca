@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Bancas - PRO</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>BET<span>TRACKER</span></h2>
+                <p>PRO EDITION</p>
+            </div>
+            <nav class="menu">
+                <button class="menu-btn active" onclick="switchTab('dashboard')">
+                    ⊞ Operações e Histórico
+                </button>
+                <button class="menu-btn" onclick="switchTab('bankroll')">
+                    $ Distribuição de Bancas
+                </button>
+                <button class="menu-btn" onclick="switchTab('calendar')">
+                    📅 Calendário de Performance
+                </button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <div id="tab-dashboard" class="view-section active">
+                <header>
+                    <div class="subtitle">◆ PERFORMANCE ENGINE</div>
+                    <h1>HISTÓRICO DE OPERAÇÕES <span class="slashes">///</span></h1>
+                </header>
+
+                <div class="dashboard">
+                    <div class="card">
+                        <h3>BANCA INICIAL (TOTAL)</h3>
+                        <p id="initialBankroll" class="text-muted">R$ 0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>BANCA ATUAL</h3>
+                        <p id="currentBankroll" class="text-cyan" style="color: var(--accent-cyan); text-shadow: 0 0 10px rgba(0,229,255,0.4);">R$ 0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>LUCRO TOTAL</h3>
+                        <p id="totalProfit" class="text-white">R$ 0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>LUCRO DO MÊS</h3>
+                        <p id="monthProfit" class="text-white">R$ 0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>LUCRO DA SEMANA</h3>
+                        <p id="weekProfit" class="text-white">R$ 0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>WIN RATE (GERAL)</h3>
+                        <p id="winRate" class="text-blue">0%</p>
+                    </div>
+                </div>
+
+                <div class="table-section">
+                    <div class="table-header-actions">
+                        <h3 class="section-title">ÚLTIMAS OPERAÇÕES</h3>
+                        <button class="btn-primary" onclick="openModal()">+ NOVA OPERAÇÃO</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>DATA</th>
+                                <th>JOGO</th>
+                                <th>CASA</th>
+                                <th>EVENTO</th>
+                                <th>STAKE</th>
+                                <th>ODD</th>
+                                <th>STATUS</th>
+                                <th style="color: var(--accent-cyan);">RETORNO TOTAL</th>
+                                <th>LUCRO LÍQUIDO</th>
+                                <th>AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-bankroll" class="view-section" style="display: none;">
+                <header>
+                    <div class="subtitle">◆ CAPITAL DISTRIBUTION</div>
+                    <h1>DISTRIBUIÇÃO DE BANCAS <span class="slashes">///</span></h1>
+                </header>
+
+                <div class="dashboard" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="card"><h3>TOTAL ALOCADO INICIAL</h3><p id="bankrollAlocated" class="text-muted">R$ 0.00</p></div>
+                    <div class="card"><h3>LUCRO / PREJUÍZO GERADO</h3><p id="bankrollPNL" class="text-white">R$ 0.00</p></div>
+                    <div class="card"><h3>SALDO ATUALIZADO TOTAL</h3><p id="bankrollUpdated" class="text-cyan" style="color: var(--accent-cyan);">R$ 0.00</p></div>
+                </div>
+
+                <div class="form-section card">
+                    <h3 class="section-title">⇌ CADASTRAR CASA DE APOSTA / SALDO INICIAL</h3>
+                    <form id="houseForm">
+                        <div class="form-grid" style="grid-template-columns: 2fr 1fr;">
+                            <div class="input-group">
+                                <label>Nome da Casa (Ex: Bet365, Betano, Pinnacle)</label>
+                                <input type="text" id="houseName" required placeholder="Digite o nome exato que usará nas operações">
+                            </div>
+                            <div class="input-group">
+                                <label>Saldo Inicial (R$)</label>
+                                <input type="number" id="houseBalance" step="0.01" required placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="btn-container"><button type="submit" class="btn-primary">ADICIONAR CASA</button></div>
+                    </form>
+                </div>
+
+                <div class="table-section" style="margin-top: 20px;">
+                    <h3 class="section-title">SALDOS POR CASA DE APOSTA</h3>
+                    <table>
+                        <thead><tr><th>CASA DE APOSTA</th><th>SALDO INICIAL</th><th>LUCRO/PREJ. (P&L)</th><th>SALDO ATUALIZADO</th><th>AÇÕES</th></tr></thead>
+                        <tbody id="housesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-calendar" class="view-section" style="display: none;">
+                <header>
+                    <div class="subtitle">◆ TEMPORAL PERFORMANCE ENGINE</div>
+                    
+                    <div class="month-nav">
+                        <button class="nav-btn" onclick="changeMonth(-1)" title="Mês Anterior">❮</button>
+                        <h1 id="calendarMonthTitle">MÊS ANO <span class="slashes">///</span></h1>
+                        <button class="nav-btn" onclick="changeMonth(1)" title="Próximo Mês">❯</button>
+                    </div>
+                </header>
+
+                <div class="calendar-layout-full">
+                    <div class="calendar-container card">
+                        <div class="calendar-header-days">
+                            <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span>
+                            <span class="wk-summary-title">LUCRO SEM.</span>
+                        </div>
+                        <div id="calendarGrid" class="calendar-grid-8"></div>
+                    </div>
+
+                    <div class="calendar-bottom-panel">
+                        <div class="calendar-kpis">
+                            <div class="cal-kpi-box"><small>LUCRO DO MÊS</small><span id="calMonthProfit" class="text-green">R$ 0.00</span></div>
+                            <div class="cal-kpi-box"><small>MÉDIA DIÁRIA (DIAS ATIVOS)</small><span id="calAvgDaily" class="text-white">R$ 0.00</span></div>
+                            <div class="cal-kpi-box"><small>OPERAÇÕES NO MÊS</small><span id="calMonthBets" class="text-white">0</span></div>
+                            <div class="cal-kpi-box"><small>WIN RATE MENSAL</small><span id="calMonthWinRate" class="text-white">0%</span></div>
+                        </div>
+
+                        <div class="calendar-details card">
+                            <div class="details-header">
+                                <h3 id="detailDateTitle" style="margin: 0; color: #fff; font-size: 1rem; font-style: italic;">CLIQUE EM UM DIA</h3>
+                                <span id="detailDayBadge" class="badge" style="display:none;">--</span>
+                            </div>
+                            <p id="detailDaySub" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 15px; font-weight: 700;">Para ver as operações realizadas</p>
+                            <div id="calendarDayBets" class="bet-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="betModal" class="modal">
+        <div class="modal-content form-section">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="modal-header-futuristic">
+                <span class="icon-transfer">⇌</span>
+                <h3 id="formTitle">NOVA OPERAÇÃO</h3>
+            </div>
+            
+            <form id="betForm">
+                <input type="hidden" id="editId">
+                <div class="form-grid futuristic-grid">
+                    <div class="input-group"><label>Data Aposta</label><input type="date" id="betDate" required></div>
+                    <div class="input-group"><label>Data Jogo</label><input type="date" id="matchDate" required></div>
+                    <div class="input-group"><label>Casa (Mesmo nome cadastrado)</label><input type="text" id="bookmaker" required></div>
+                    <div class="input-group"><label>Evento</label><input type="text" id="event" required></div>
+                    <div class="input-group"><label>Stake</label><input type="number" id="stake" step="0.01" required></div>
+                    <div class="input-group"><label>Odd</label><input type="number" id="odd" step="0.01" required></div>
+                    <div class="input-group status-group" style="grid-column: span 2;">
+                        <label>Status</label>
+                        <select id="status" required>
+                            <option value="pending">Pendente</option>
+                            <option value="win">Green</option>
+                            <option value="loss">Red</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-container">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">CANCELAR</button>
+                    <button type="submit" id="submitBtn" class="btn-primary">CONFIRMAR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <div class="confirm-icon">⚠️</div>
+            <h3>Excluir Registro?</h3>
+            <p>Tem certeza que deseja excluir? Esta ação não poderá ser desfeita.</p>
+            <div class="btn-container" style="justify-content: center; gap: 15px;">
+                <button type="button" class="btn-secondary" onclick="closeConfirmModal()">CANCELAR</button>
+                <button type="button" class="btn-danger" id="btnConfirmDelete">SIM, EXCLUIR</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
